@@ -95,7 +95,7 @@ skipped, so that scroll does not run before pins exist.
 | `data-magnetic` | Pull toward the pointer (also `.btn-primary` / `.btn-ghost`) |
 | `data-tilt` | 3D tilt + spotlight (`--mx` / `--my`) |
 | `data-cursor="Open"` | Custom cursor grows and shows the label |
-| `data-marquee` | Endless row; `data-direction`, `data-duration`, `data-phase` |
+| `data-marquee` | Endless row; `data-direction`, `data-duration`, `data-phase`. Paused while the rows are off screen |
 | `data-featured` | Pinned horizontal showcase (desktop) / scroll-snap (mobile) |
 
 ## Analytics (Umami)
@@ -126,7 +126,8 @@ Build-time optimizations keep the static site on a single origin at runtime:
 
 | Topic | Approach |
 | ----- | -------- |
-| Motion (GSAP + Lenis) | One deferred module; pins / cursor / tilt disabled on small screens and `prefers-reduced-motion`; only `transform` / `opacity` are animated |
+| Motion (GSAP + Lenis) | One deferred module; pins / cursor / tilt disabled on small screens and `prefers-reduced-motion`; only `transform` / `opacity` are animated. Marquee pauses off screen. Headline gradient and ambient glows are static (no per-frame main-thread paint) |
+| Project embeds | Notion HTML iframes are stored as `data-src` and only get a `src` while that project dialog is open |
 | Handwriting font (Caveat) | Self-hosted via `@fontsource/caveat` (latin 400 only); no Google Fonts |
 | Project covers / icons | Astro `<Image>` + `sharp`; remote URLs from `old.farukcan.dev` authorized in [`astro.config.mjs`](astro.config.mjs) and optimized into `dist/_astro/` at build |
 | Cache | [`public/_headers`](public/_headers) for Cloudflare Pages: hashed `/_astro/*` immutable; HTML short TTL; branding assets 1 week; manifest 1 day (no catch-all `/*`, so rules do not merge) |

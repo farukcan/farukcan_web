@@ -109,6 +109,12 @@ function normalizeParsedContent(html: string | null | undefined): string {
     /\b(src|href)=(["'])(\/assets\/)/gi,
     `$1=$2${ORIGIN}$3`,
   );
+  // Embeds (YouTube etc.) sit inside closed <dialog>s; a live `src` would make
+  // every player boot on page load. Projects.astro restores it on first open.
+  body = body.replace(
+    /<iframe\b([^>]*?)\ssrc=(["'])/gi,
+    "<iframe$1 data-src=$2",
+  );
   return body;
 }
 
