@@ -372,3 +372,8 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* 3D service icon: hide the 2D fallback once the WebGL canvas draws the model. */
+.icon3d-slot[data-icon3d-ready] > span {
+  opacity: 0;
+}

@@ -1,0 +1,5 @@
+_glass = revolve([(0.0, -0.5), (0.45, -0.5), (0.5, -0.45), (0.14, 0.15), (0.14, 0.5), (0.0, 0.5)], segs=40)
+flask = _glass
+  | mat("glass_blue", color=(0.35, 0.65, 1.0, 0.55), metallic=0.0, roughness=0.1)
+liquid = revolve([(0.0, -0.44), (0.4, -0.44), (0.44, -0.4), (0.3, -0.12), (0.0, -0.12)], segs=40)
+  | mat("liquid", color=(0.16, 0.6, 1.0), metallic=0.0, roughness=0.2, emissive=(0.1, 0.4, 0.9), emissive_strength=0.6)

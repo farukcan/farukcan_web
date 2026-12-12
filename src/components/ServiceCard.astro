@@ -2,6 +2,7 @@
 import type { Service } from "../lib/data";
 import NotionIcon from "./NotionIcon.astro";
 import { resolveNotionIconAccent } from "../lib/notionIcons";
+import { resolveIcon3dUrl } from "../lib/icons3d";
 
 interface Props {
   service: Service;
@@ -9,6 +10,7 @@ interface Props {
 const { service } = Astro.props;
 
 const accent = resolveNotionIconAccent(service.iconName, service.iconColor);
+const icon3dUrl = resolveIcon3dUrl(service.iconName);
 ---
 
 <!-- Transforms are owned by GSAP (reveal + tilt); only colors transition here. -->
@@ -17,13 +19,27 @@ const accent = resolveNotionIconAccent(service.iconName, service.iconColor);
   data-tilt
   class="glass group relative flex flex-col overflow-hidden rounded-2xl p-7 transition-[border-color] duration-500 hover:border-white/20"
 >
-  <div
-    class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-500 group-hover:scale-110"
-    style={`background:${accent}22`}
-    aria-hidden="true"
-  >
-    <NotionIcon name={service.iconName} color={service.iconColor} size="md" />
-  </div>
+  {
+    icon3dUrl ? (
+      <!-- 3D slot: icons3d runtime draws a Sculta model here; the 2D icon is the fallback. -->
+      <div
+        data-icon3d={icon3dUrl}
+        class="icon3d-slot mb-3 -ml-2 flex h-20 w-20 items-center justify-center"
+        style={`background:radial-gradient(circle, ${accent}2e, transparent 68%)`}
+        aria-hidden="true"
+      >
+        <NotionIcon name={service.iconName} color={service.iconColor} size="xl" />
+      </div>
+    ) : (
+      <div
+        class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-500 group-hover:scale-110"
+        style={`background:${accent}22`}
+        aria-hidden="true"
+      >
+        <NotionIcon name={service.iconName} color={service.iconColor} size="md" />
+      </div>
+    )
+  }
 
   <h3 class="mb-2 text-lg font-semibold tracking-tight text-apple-light">
     {service.name}

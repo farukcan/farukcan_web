@@ -12,6 +12,7 @@ npm install      # install dependencies
 npm run dev      # local dev server
 npm run build    # static build into dist/ (re-fetches api.json)
 npm run preview  # preview the production build
+npm run icons3d  # rebuild public/icons3d/*.glb from assets-src/icons3d/*.sculta
 ```
 
 ## How it self-updates
@@ -97,6 +98,23 @@ skipped, so that scroll does not run before pins exist.
 | `data-cursor="Open"` | Custom cursor grows and shows the label |
 | `data-marquee` | Endless row; `data-direction`, `data-duration`, `data-phase`. Paused while the rows are off screen |
 | `data-featured` | Pinned horizontal showcase (desktop) / scroll-snap (mobile) |
+
+## 3D service icons
+
+Service card icons are [Sculta](https://github.com/wrong-nebula/sculta) models rendered by three.js.
+
+```mermaid
+flowchart LR
+  A[assets-src/icons3d/*.sculta] -->|npm run icons3d, strict watertight| B[public/icons3d/*.glb]
+  C[ServiceCard.astro + resolveIcon3dUrl] -->|data-icon3d slot| D[src/scripts/icons3d]
+  B --> D
+  D -->|one shared fixed canvas, scissor per slot| E[Animated icons]
+```
+
+- One transparent canvas (`z-20`) draws every `[data-icon3d]` slot via viewport/scissor; three.js is lazy-loaded when a slot nears the viewport.
+- Animation: idle sway + float, scale/yaw reveal driven by the host card's GSAP opacity (appears and hides with its card), spin + pop on card hover. `prefers-reduced-motion` renders a still pose; no WebGL or a failed model keeps the 2D `NotionIcon` inside the slot.
+- Models are Z-up in Sculta and face `-Y` (glb front). Keep them centered; the loader auto-fits scale.
+- Add an icon: write `assets-src/icons3d/<notion-icon-name>.sculta`, run `npm run icons3d`, add the name to `ICONS_3D` in `src/lib/icons3d.ts`.
 
 ## Analytics (Umami)
 

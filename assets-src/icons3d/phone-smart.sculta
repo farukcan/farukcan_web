@@ -1,0 +1,4 @@
+body = box(0.5, 0.1, 0.95) | bevel(all, 0.05, segs=2)
+  | mat("purple", color=(0.75, 0.35, 0.95), metallic=0.3, roughness=0.3)
+screen = box(0.4, 0.02, 0.78) | move(0, -0.05, 0.02)
+  | mat("screen", color=(0.1, 0.05, 0.2), emissive=(0.5, 0.3, 0.9), emissive_strength=1.2)
