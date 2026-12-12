@@ -66,6 +66,8 @@ export function initHeroIntro(): void {
 /**
  * Scroll-linked "curtain": on desktop the hero is pinned (no spacer) while the
  * next sections slide over it; its layers drift apart at different speeds.
+ * Starts at "bottom bottom", so a hero taller than the viewport is scrolled
+ * through first and its lower stats/badge are seen before they fade.
  */
 export function initHeroScroll(env: MotionEnv): Cleanup {
   const root = hero();
@@ -81,12 +83,12 @@ export function initHeroScroll(env: MotionEnv): Cleanup {
     defaults: { ease: "none" },
     scrollTrigger: {
       trigger: root,
-      start: "top top",
+      start: "bottom bottom",
       end: "bottom top",
       scrub: true,
       pin: env.desktop,
       pinSpacing: false,
-      anticipatePin: 1,
+      // No anticipatePin: the pin starts mid-scroll, so pinning early would jump.
     },
   });
 

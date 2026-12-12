@@ -52,7 +52,9 @@ export function initSections(): Cleanup {
       ease: "power3.out",
       scrollTrigger: {
         trigger: el,
-        start: START,
+        // clamp(): the footer row sits so close to the page end that "top 90%"
+        // (plus its y:48 offset) lies past maxScroll and would never fire.
+        start: `clamp(${START})`,
         toggleActions: "play none none reverse",
       },
     });

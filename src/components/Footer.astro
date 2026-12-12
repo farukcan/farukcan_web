@@ -15,7 +15,7 @@ const buildDate = new Date(data.generatedAt).toLocaleDateString("en-GB");
     class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 text-sm text-apple-gray sm:flex-row"
   >
     <p>{data.footer}</p>
-    <div data-contact class="flex items-center gap-5">
+    <div data-contact class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
       {
         data.socials.map((s) => (
           <a
