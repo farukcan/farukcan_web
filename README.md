@@ -116,6 +116,31 @@ flowchart LR
 - Models are Z-up in Sculta and face `-Y` (glb front). Keep them centered; the loader auto-fits scale.
 - Add an icon: write `assets-src/icons3d/<notion-icon-name>.sculta`, run `npm run icons3d`, add the name to `ICONS_3D` in `src/lib/icons3d.ts`.
 
+## Hero live portrait
+
+The hero's right column is a 2.5D rig of an anime portrait, split into 21 layers with [See-through](https://github.com/shitagaki-lab/see-through) (LayerDiff3D + Marigold depth) in the separate `anime-faruk` project and copied to `public/portrait/` (`layers.json` + `layers/*.webp`, ~240 KB). Chair, both trouser legs and both arms are separate layers so they can be skinned; `topwear front` (the jacket panel over the desk arm) is drawn above that arm so it slides underneath.
+
+```mermaid
+flowchart LR
+  A[layers.json + webp layers] --> B[rig.ts: load + buildRig]
+  B --> K[skin.ts + skin-gl.ts + mesh.ts: limb meshes on WebGL]
+  B --> C[index.ts: rAF loop while on screen]
+  P[pointermove] --> F[follow.ts: goal + easing]
+  F --> C
+  T[timing.ts: intro, blink] --> C
+  C --> D[frame.ts: per-layer parallax, head turn, breath, blink]
+  O[pose.ts + limbs.ts + ik.ts: chair sway, two-bone IK] --> D
+  K --> D
+  D --> E[parts.ts: eyes, screens, steam]
+```
+
+- Intro (~3 s): dark room, screens power on one by one, the light flickers on, the character stops typing and turns to the viewer.
+- Then: blink, breathing, head/gaze follow the pointer, layers shift by Marigold depth, the canvas tilts in CSS 3D, steam rises from the mug. Touch/pen keep the gaze 2.5 s after the last move.
+- Limb skeleton: the chair sways gently and the sitting body goes with it, while the feet stay on the floor, the desk hand on the desk and the lap hand on the front thigh; knees and elbows are solved by two-bone IK and the front knee sways now and then. Limb layers are grid meshes skinned on a shared offscreen WebGL canvas (linear blend skinning, ≤4 bones each), then composited into the 2D frame. No WebGL → the portrait fails to start and logs the error.
+- `prefers-reduced-motion`: one still frame, intro skipped. The loop only runs while the stage is on screen.
+- Measured pixel constants (`SCREENS`, `STEAM`, `HAND` in `src/scripts/portrait/config.ts`; joints, `CHAIR`, `KNEE` in `limbs.ts`) belong to this exact image; re-measure them if the layers change.
+- Scroll: `hero.ts` drifts `[data-hero-portrait]` slower than the headline while the hero unpins.
+
 ## Analytics (Umami)
 
 Privacy-friendly pageviews + click events via self-hosted [Umami](https://umami.is) at `umami.puhulab.com`. The tracker script is injected in [`src/layouts/Base.astro`](src/layouts/Base.astro).

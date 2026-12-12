@@ -75,6 +75,7 @@ export function initHeroScroll(env: MotionEnv): Cleanup {
 
   const content = root.querySelector<HTMLElement>("[data-hero-content]");
   const lower = root.querySelector<HTMLElement>("[data-hero-lower]");
+  const portrait = root.querySelector<HTMLElement>("[data-hero-portrait]");
   const glowSlow = root.querySelector<HTMLElement>('[data-hero-glow="slow"]');
   const glowFast = root.querySelector<HTMLElement>('[data-hero-glow="fast"]');
   const grid = root.querySelector<HTMLElement>(".dot-grid");
@@ -93,7 +94,7 @@ export function initHeroScroll(env: MotionEnv): Cleanup {
   });
 
   if (!env.desktop) {
-    tl.to([content, lower], { y: -60, autoAlpha: 0.15, ease: "power1.in" }, 0);
+    tl.to([content, portrait, lower], { y: -60, autoAlpha: 0.15, ease: "power1.in" }, 0);
     return;
   }
 
@@ -103,6 +104,8 @@ export function initHeroScroll(env: MotionEnv): Cleanup {
     0,
   )
     .to(lower, { y: -280, autoAlpha: 0, ease: "power1.in" }, 0)
+    // Portrait drifts slower than the headline, so it reads as a deeper layer.
+    .to(portrait, { y: -90, scale: 0.94, autoAlpha: 0, ease: "power1.in" }, 0)
     .to(glowSlow, { y: -180, x: 140 }, 0)
     .to(glowFast, { y: 240, x: -180 }, 0)
     .to(grid, { autoAlpha: 0 }, 0);

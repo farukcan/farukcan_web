@@ -43,40 +43,63 @@ const { data } = Astro.props;
     </div>
   </div>
 
-  <div class="relative mx-auto w-full max-w-5xl px-6">
-    <div data-hero-content>
-      <p
-        data-hero-item
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-apple-gray"
-      >
-        <span
-          class="animate-ledBlink h-2 w-2 rounded-full bg-apple-green shadow-[0_0_4px_1px_rgba(52,199,89,0.8)]"
-        ></span>
-        Hello, I'm {data.name}
-      </p>
-
-      <h1
-        data-hero-item
-        data-hero-title
-        class="mb-7 text-5xl font-bold leading-[0.98] tracking-[-0.04em] sm:text-7xl lg:text-8xl"
-      >
-        <span class="text-gradient">{data.role}</span>
-      </h1>
-
-      <p
-        data-hero-item
-        data-hero-tagline
-        class="mb-10 max-w-2xl text-lg leading-relaxed text-apple-gray sm:text-xl"
-      >
-        {data.tagline}
-      </p>
-
-      <!-- Wrapper is the intro target so magnetic hover on the buttons never fights it. -->
-      <div data-hero-item class="flex flex-wrap gap-4">
-        <a href="#projects" data-magnetic class="btn-primary">View Projects</a>
-        <a href="#contact" data-contact data-magnetic class="btn-ghost"
-          >Get in touch</a
+  <div class="relative mx-auto w-full max-w-6xl px-6">
+    <!--
+      Text left, live portrait right; stacked below 768px, where the hero is not
+      pinned (hero.ts env.desktop) and simply scrolls with the page.
+    -->
+    <div
+      class="grid items-center gap-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"
+    >
+      <div data-hero-content>
+        <p
+          data-hero-item
+          class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-apple-gray"
         >
+          <span
+            class="animate-ledBlink h-2 w-2 rounded-full bg-apple-green shadow-[0_0_4px_1px_rgba(52,199,89,0.8)]"
+          ></span>
+          Hello, I'm {data.name}
+        </p>
+
+        <h1
+          data-hero-item
+          data-hero-title
+          class="mb-7 text-5xl font-bold leading-[0.98] tracking-[-0.04em] sm:text-7xl md:text-6xl lg:text-7xl xl:text-8xl"
+        >
+          <span class="text-gradient">{data.role}</span>
+        </h1>
+
+        <p
+          data-hero-item
+          data-hero-tagline
+          class="mb-10 max-w-2xl text-lg leading-relaxed text-apple-gray sm:text-xl"
+        >
+          {data.tagline}
+        </p>
+
+        <!-- Wrapper is the intro target so magnetic hover on the buttons never fights it. -->
+        <div data-hero-item class="flex flex-wrap gap-4">
+          <a href="#projects" data-magnetic class="btn-primary">View Projects</a>
+          <a href="#contact" data-contact data-magnetic class="btn-ghost"
+            >Get in touch</a
+          >
+        </div>
+      </div>
+
+      <!--
+        Live portrait (src/scripts/portrait): See-through layer rig with a dark-room
+        intro. Width/height reserve the 1005×917 bitmap so nothing shifts on load.
+      -->
+      <div data-hero-portrait class="mx-auto w-full max-w-md md:max-w-none">
+        <div data-portrait class="portrait-stage">
+          <canvas
+            width="1005"
+            height="917"
+            role="img"
+            aria-label={`Anime-style portrait of ${data.name} at a desk with monitors; blinks, breathes, follows the cursor and sways gently in the chair`}
+          ></canvas>
+        </div>
       </div>
     </div>
 

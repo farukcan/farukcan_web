@@ -377,3 +377,21 @@
 .icon3d-slot[data-icon3d-ready] > span {
   opacity: 0;
 }
+
+/*
+ * Hero live portrait: transparent, unboxed stage. The rig (src/scripts/portrait)
+ * tilts the canvas inside this perspective; the dark-room intro dims the layers.
+ */
+.portrait-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+}
+
+.portrait-stage > canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}
