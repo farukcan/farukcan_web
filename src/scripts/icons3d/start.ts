@@ -5,6 +5,7 @@ import { createEnvironment, createRenderer, createScene, renderSlots } from "./r
 import type { IconSlot } from "./types";
 
 const MAX_LOOP_FRAMES = 60 * 60 * 60; // safety cap: one hour at 60fps
+const COMPILE_TIMEOUT_MS = 10_000;
 
 /** Build slots for every [data-icon3d] element; failed models keep their 2D icon. */
 async function buildSlots(els: readonly HTMLElement[], renderer: WebGLRenderer): Promise<IconSlot[]> {
@@ -20,7 +21,6 @@ async function buildSlots(els: readonly HTMLElement[], renderer: WebGLRenderer):
       scene.add(pivot);
       const state = { reveal: 0, spin: 0, pop: 1, phase: index * 1.7 };
       slots.push({ el, host, scene, camera, pivot, fit, state, visible: false });
-      el.dataset.icon3dReady = "";
     } catch (error) {
       console.error("[icons3d] model failed, keeping 2D icon", { url, error });
     }
@@ -31,6 +31,15 @@ async function buildSlots(els: readonly HTMLElement[], renderer: WebGLRenderer):
 export async function start(els: readonly HTMLElement[], animate: boolean): Promise<void> {
   const renderer: WebGLRenderer = createRenderer();
   const slots: IconSlot[] = await buildSlots(els, renderer);
+  // Compile shaders now (in parallel where the GPU allows), not on the first visible frame.
+  // compileAsync polls forever if the context is lost, so a timeout turns that into an error.
+  await Promise.race([
+    Promise.all(slots.map((s) => renderer.compileAsync(s.scene, s.camera))),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`[icons3d] shader compile exceeded ${COMPILE_TIMEOUT_MS} ms`)), COMPILE_TIMEOUT_MS),
+    ),
+  ]);
+  for (const slot of slots) slot.el.dataset.icon3dReady = ""; // hides the 2D icon only once 3D can draw
   let frame = 0;
   let running = false;
   const draw = (ms: number): void => {

@@ -111,7 +111,7 @@ flowchart LR
   D -->|one shared fixed canvas, scissor per slot| E[Animated icons]
 ```
 
-- One transparent canvas (`z-20`) draws every `[data-icon3d]` slot via viewport/scissor; three.js is lazy-loaded when a slot nears the viewport.
+- One transparent canvas (`z-20`) draws every `[data-icon3d]` slot via viewport/scissor; three.js starts loading in idle time after page load (every visitor downloads it, about 577 KB raw plus 84 KB of glb) and its shaders are compiled then, so this work is usually done before the first scroll. The 2D icon hides only after compile succeeds.
 - Animation: idle sway + float, scale/yaw reveal driven by the host card's GSAP opacity (appears and hides with its card), spin + pop on card hover. `prefers-reduced-motion` renders a still pose; no WebGL or a failed model keeps the 2D `NotionIcon` inside the slot.
 - Models are Z-up in Sculta and face `-Y` (glb front). Keep them centered; the loader auto-fits scale.
 - Add an icon: write `assets-src/icons3d/<notion-icon-name>.sculta`, run `npm run icons3d`, add the name to `ICONS_3D` in `src/lib/icons3d.ts`.
