@@ -1,7 +1,7 @@
 # farukcan_web
 
 Static personal website for **Faruk Can**, generated with [Astro](https://astro.build).
-All content is pulled from `https://farukcan.dev/api.json` at build time, so the site
+All content is pulled from `https://old.farukcan.dev/api.json` at build time, so the site
 re-syncs itself on every build. Design language is Apple-style dark theme,
 Tailwind, and GSAP + Lenis scroll choreography.
 
@@ -17,13 +17,13 @@ npm run icons3d  # rebuild public/icons3d/*.glb from assets-src/icons3d/*.sculta
 
 ## How it self-updates
 
-Both `dev` and `build` fetch live data from `https://farukcan.dev/api.json`. If the
+Both `dev` and `build` fetch live data from `https://old.farukcan.dev/api.json`. If the
 endpoint is unreachable, the command fails — there is no local snapshot fallback.
 
 ```mermaid
 flowchart LR
     A[npm run build] --> B[getSiteData]
-    B -->|fetch| C[farukcan.dev/api.json]
+    B -->|fetch| C[old.farukcan.dev/api.json]
     C -->|ok| E[transform]
     C -->|fail| X[build fails]
     E --> F[Astro renders sections]
@@ -212,7 +212,7 @@ Static Astro output (`dist/`) deploys directly to Cloudflare Pages. No adapter r
 
 [`public/_headers`](public/_headers) is copied into `dist/` and applied by Cloudflare Pages automatically (security headers globally; long-cache for `/_astro/*`; 1h for HTML; 1 week for branding assets).
 
-Each deploy re-fetches `https://farukcan.dev/api.json` and optimizes remote project images. If the API or those images are down, the build fails.
+Each deploy re-fetches `https://old.farukcan.dev/api.json` and optimizes remote project images. If the API or those images are down, the build fails.
 
 ### Scheduled redeploy (Saima sync)
 
@@ -232,7 +232,7 @@ flowchart LR
     B --> C[API refresh]
     D[GitHub Actions 00:00 UTC] -->|POST| E[GH_DEPLOY_HOOK]
     E --> F[Cloudflare Pages build]
-    F -->|fetch| G[farukcan.dev/api.json]
+    F -->|fetch| G[old.farukcan.dev/api.json]
     G --> H[Live site]
 ```
 
