@@ -3,7 +3,7 @@
  * depth parallax, 3D tilt, steam, WebGL-skinned limbs on a swaying chair) with a
  * dark-room intro. Ported from anime-faruk "Canlı portre" without buttons/close-up.
  */
-import { INTRO, MANIFEST_URL } from "./config";
+import { FRAME_MS, INTRO, MANIFEST_URL } from "./config";
 import { followPointer, goalFromPointer } from "./follow";
 import { drawFrame, tiltCanvas } from "./frame";
 import { buildRig, loadLayers, loadManifest } from "./rig";
@@ -63,7 +63,7 @@ async function start(stage: HTMLElement, cv: HTMLCanvasElement, animate: boolean
       running = false;
       return;
     }
-    paint(now);
+    if (now - lastFrame >= FRAME_MS) paint(now);
     requestAnimationFrame(loop);
   };
   new IntersectionObserver(([entry]) => {

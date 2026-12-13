@@ -1,6 +1,6 @@
 import { GAZE_PX, SCREENS, STEAM } from "./config";
 import type { Point } from "./config";
-import type { Layer, Rig } from "./types";
+import type { Box, Layer, Rig } from "./types";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -34,21 +34,41 @@ export function drawScreens(ctx: Ctx, rig: Rig, levels: readonly number[]): void
   });
 }
 
-/** Wisps rise from the mug rim, sway and fade out with height; each loops on its own phase. */
-export function drawSteam(ctx: Ctx, t: number, light: number): void {
-  ctx.save();
-  ctx.filter = "blur(2px)";
-  ctx.lineCap = "round";
-  ctx.lineWidth = 5;
+const WISP_SEGMENTS = 8, WISP_SEG_PX = 4; // each wisp is a polyline this long
+const SWAY_PX: Point = [2, 7]; // sway amplitude: at the rim, plus growth over a wisp's life
+const STEAM_PAD = 12; // stroke half-width plus blur reach
+const STEAM_TOP: number = STEAM.y - STEAM.rise - WISP_SEGMENTS * WISP_SEG_PX - STEAM_PAD;
+const STEAM_HALF_W: number = SWAY_PX[0] + SWAY_PX[1] + STEAM_PAD;
+/** Canvas-space box the steam can reach: the size of its own small canvas. */
+export const STEAM_BOX: Box = {
+  x: STEAM.x - STEAM_HALF_W, y: STEAM_TOP, w: 2 * STEAM_HALF_W, h: STEAM.y + STEAM_PAD - STEAM_TOP,
+};
+
+/**
+ * Wisps rise from the mug rim, sway and fade out with height; each loops on its own phase.
+ * They are blurred on the small steam canvas: a filter on the portrait canvas costs its whole area.
+ */
+export function drawSteam(ctx: Ctx, rig: Rig, t: number, light: number): void {
+  const s: CanvasRenderingContext2D | null = rig.steamCv.getContext("2d");
+  if (!s) throw new Error("portrait: steam canvas has no 2d context");
+  const b: Box = STEAM_BOX;
+  s.clearRect(0, 0, b.w, b.h);
+  s.filter = "blur(2px)";
+  s.lineCap = "round";
+  s.lineWidth = 5;
   for (let w = 0; w < STEAM.wisps; w++) {
     const life: number = (t * STEAM.speed + w / STEAM.wisps) % 1; // 0 = leaves the rim, 1 = gone
-    ctx.strokeStyle = `rgba(255,255,255,${(STEAM.alpha * Math.sin(Math.PI * life) * light).toFixed(3)})`;
-    ctx.beginPath();
-    for (let k = 0; k <= 8; k++) {
-      const y: number = STEAM.y - life * STEAM.rise - k * 4;
-      ctx.lineTo(STEAM.x + Math.sin(y * 0.09 + t * 1.6 + w * 2.1) * (2 + life * 7), y);
+    s.strokeStyle = `rgba(255,255,255,${(STEAM.alpha * Math.sin(Math.PI * life) * light).toFixed(3)})`;
+    s.beginPath();
+    for (let k = 0; k <= WISP_SEGMENTS; k++) {
+      const y: number = STEAM.y - life * STEAM.rise - k * WISP_SEG_PX;
+      const sway: number = Math.sin(y * 0.09 + t * 1.6 + w * 2.1) * (SWAY_PX[0] + life * SWAY_PX[1]);
+      s.lineTo(STEAM.x + sway - b.x, y - b.y);
     }
-    ctx.stroke();
+    s.stroke();
   }
+  ctx.save();
+  ctx.filter = "none"; // room light dims the steam through its alpha, not the layer filter
+  ctx.drawImage(rig.steamCv, b.x, b.y);
   ctx.restore();
 }

@@ -1,4 +1,5 @@
 import { LIMB_NAMES, SEGMENTS, type LimbName } from "./limbs";
+import { STEAM_BOX } from "./parts";
 import { isEyeball, isLash } from "./roles";
 import { createSkin, type Skin } from "./skin";
 import type { Box, Layer, LayerSpec, Limb, Manifest, Rig } from "./types";
@@ -61,8 +62,11 @@ export function buildRig(layers: readonly Layer[], width: number, height: number
   const eyeCv: HTMLCanvasElement = document.createElement("canvas");
   eyeCv.width = eyeBox.w;
   eyeCv.height = eyeBox.h;
+  const steamCv: HTMLCanvasElement = document.createElement("canvas");
+  steamCv.width = STEAM_BOX.w;
+  steamCv.height = STEAM_BOX.h;
   return {
-    white, iris, objects, eyeBox, eyeCv, skin, limbs,
+    white, iris, objects, eyeBox, eyeCv, steamCv, skin, limbs,
     headDepth: face.depth,
     focus: topwear.depth,
     head: { x: face.x + face.w / 2, y: face.y + face.h * 0.95 },

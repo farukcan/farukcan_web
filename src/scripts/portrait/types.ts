@@ -48,6 +48,8 @@ export interface Rig {
   objects: Layer;
   eyeBox: Box;
   eyeCv: HTMLCanvasElement;
+  /** Sized to STEAM_BOX: the steam is blurred here, not on the portrait canvas. */
+  steamCv: HTMLCanvasElement;
   skin: Skin;
   limbs: ReadonlyMap<Layer, Limb>;
   headDepth: number;

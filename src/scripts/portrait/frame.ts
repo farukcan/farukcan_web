@@ -54,7 +54,7 @@ export function drawFrame(
     } else ctx.drawImage(l.img, l.x, l.y);
     if (l === rig.objects) {
       if (!intro.done) drawScreens(ctx, rig, intro.screens);
-      drawSteam(ctx, t, intro.room);
+      drawSteam(ctx, rig, t, intro.room);
     }
   }
   ctx.filter = "none";

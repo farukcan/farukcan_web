@@ -61,6 +61,9 @@ export const SCREENS: ReadonlyArray<ReadonlyArray<Point>> = [
   [[416, 266], [518, 254], [535, 334], [440, 370]],
 ];
 
+/** Portrait redraw interval: a 30 fps cap (its motion is slow); 4 ms slack absorbs rAF jitter. */
+export const FRAME_MS: number = 1000 / 30 - 4;
+
 /** Mug rim and steam behaviour. */
 export const STEAM = { x: 337, y: 344, rise: 85, wisps: 3, speed: 0.45, alpha: 0.55 } as const;
 

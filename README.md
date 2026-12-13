@@ -124,7 +124,7 @@ The hero's right column is a 2.5D rig of an anime portrait, split into 21 layers
 flowchart LR
   A[layers.json + webp layers] --> B[rig.ts: load + buildRig]
   B --> K[skin.ts + skin-gl.ts + mesh.ts: limb meshes on WebGL]
-  B --> C[index.ts: rAF loop while on screen]
+  B --> C[index.ts: rAF loop while on screen, capped at 30 fps]
   P[pointermove] --> F[follow.ts: goal + easing]
   F --> C
   T[timing.ts: intro, blink] --> C
@@ -137,7 +137,7 @@ flowchart LR
 - Intro (~3 s): dark room, screens power on one by one, the light flickers on, the character stops typing and turns to the viewer.
 - Then: blink, breathing, head/gaze follow the pointer, layers shift by Marigold depth, the canvas tilts in CSS 3D, steam rises from the mug. Touch/pen keep the gaze 2.5 s after the last move.
 - Limb skeleton: the chair sways gently and the sitting body goes with it, while the feet stay on the floor, the desk hand on the desk and the lap hand on the front thigh; knees and elbows are solved by two-bone IK and the front knee sways now and then. Limb layers are grid meshes skinned on a shared offscreen WebGL canvas (linear blend skinning, ≤4 bones each), then composited into the 2D frame. No WebGL → the portrait fails to start and logs the error.
-- `prefers-reduced-motion`: one still frame, intro skipped. The loop only runs while the stage is on screen.
+- `prefers-reduced-motion`: one still frame, intro skipped. The loop only runs while the stage is on screen and redraws at most 30 fps; the steam is blurred on its own small canvas, since a canvas filter costs the whole canvas area (both measured as the main GPU cost on weak devices).
 - Measured pixel constants (`SCREENS`, `STEAM`, `HAND` in `src/scripts/portrait/config.ts`; joints, `CHAIR`, `KNEE` in `limbs.ts`) belong to this exact image; re-measure them if the layers change.
 - Scroll: `hero.ts` drifts `[data-hero-portrait]` slower than the headline while the hero unpins.
 
