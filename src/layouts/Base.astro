@@ -5,13 +5,12 @@ interface Props {
   title: string;
   description: string;
   siteName: string;
-  siteUrl: string;
   twitterUsername?: string;
 }
 
-const { title, description, siteName, siteUrl, twitterUsername } = Astro.props;
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
-const ogImage = new URL("/og.png", siteUrl).href;
+const { title, description, siteName, twitterUsername } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL("/og.png", Astro.site).href;
 const twitterHandle = twitterUsername
   ? twitterUsername.replace(/^@/, "")
   : undefined;

@@ -62,7 +62,6 @@ export type SiteData = {
   tagline: string;
   description: string;
   footer: string;
-  siteUrl: string;
   twitterUsername: string;
   socials: Social[];
   skills: SkillSection[];
@@ -315,7 +314,6 @@ export async function getSiteData(): Promise<SiteData> {
     tagline: extractTagline(homeContent),
     description: config.description ?? "",
     footer: config.footer_description ?? "",
-    siteUrl: config.site_url ?? "https://farukcan.dev",
     twitterUsername,
     socials: extractSocials(homeContent, twitterUsername),
     skills: extractSkills(homeContent),
