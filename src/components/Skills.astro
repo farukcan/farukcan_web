@@ -56,8 +56,11 @@ const rows = Array.from({ length: ROW_COUNT }, (_, row) => {
       data-split="words"
       class="max-w-4xl text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl"
     >
-      {data.description}
+      {data.aboutHeading}
     </h2>
+    <div class="mt-8 max-w-3xl space-y-5 text-lg leading-relaxed text-apple-gray">
+      {data.aboutBio.map((p) => <p data-reveal>{p}</p>)}
+    </div>
   </div>
 
   <!--

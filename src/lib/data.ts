@@ -1,4 +1,5 @@
 import { parse } from "node-html-parser";
+import { buildCopy, type Copy } from "./copy";
 
 // Source of truth. The site rebuilds itself from this endpoint on every build.
 const ORIGIN = "https://old.farukcan.dev";
@@ -56,11 +57,9 @@ export type ServicesSection = {
   items: Service[];
 };
 
-export type SiteData = {
+export type SiteData = Copy & {
   name: string;
   role: string;
-  tagline: string;
-  description: string;
   footer: string;
   twitterUsername: string;
   socials: Social[];
@@ -161,13 +160,6 @@ function extractSocials(homeContent: string, twitter: string): Social[] {
     });
   }
   return socials;
-}
-
-function extractTagline(homeContent: string): string {
-  const root = parse(homeContent);
-  const callout = root.querySelector(".callout-parent-content");
-  const text = callout ? callout.text : "";
-  return text.replace(/\s+/g, " ").trim();
 }
 
 function extractSkills(homeContent: string): SkillSection[] {
@@ -311,11 +303,13 @@ export async function getSiteData(): Promise<SiteData> {
 
   const twitterUsername = (config.twitter_username ?? "").replace(/^@/, "");
 
+  const name: string = config.title ?? "Faruk Can";
+  const role = "Software Engineer";
+
   return {
-    name: config.title ?? "Faruk Can",
-    role: "Software Engineer",
-    tagline: extractTagline(homeContent),
-    description: config.description ?? "",
+    name,
+    role,
+    ...buildCopy(name, role, projects.length, gameCount),
     footer: config.footer_description ?? "",
     twitterUsername,
     socials: extractSocials(homeContent, twitterUsername),

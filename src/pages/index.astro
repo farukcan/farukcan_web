@@ -14,7 +14,7 @@ const data = await getSiteData();
 ---
 
 <Base
-  title={`${data.name} — ${data.role}`}
+  title={data.title}
   description={data.description}
   siteName={data.name}
   twitterUsername={data.twitterUsername}

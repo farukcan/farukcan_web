@@ -67,7 +67,9 @@ const { data } = Astro.props;
           data-hero-title
           class="mb-7 text-5xl font-bold leading-[0.98] tracking-[-0.04em] sm:text-7xl md:text-6xl lg:text-7xl xl:text-8xl"
         >
-          <span class="text-gradient">{data.role}</span>
+          <span class="sr-only">{data.name}, </span><span class="text-gradient"
+            >{data.role}</span
+          >
         </h1>
 
         <!-- No data-hero-item: this is the mobile LCP element, so it must paint before JS. -->
