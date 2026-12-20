@@ -5,8 +5,8 @@
 /services/ /#services 301
 /games /?no-contact-info=yes#projects 301
 /games/ /?no-contact-info=yes#projects 301
-/automation / 301
-/automation/ / 301
+/automation /#automation 301
+/automation/ /#automation 301
 /style-support / 301
 /style-support/ / 301
 /rss.xml / 301
