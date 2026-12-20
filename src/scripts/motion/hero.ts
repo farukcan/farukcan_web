@@ -1,5 +1,4 @@
 import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
 import type { Cleanup, MotionEnv } from "./types";
 
 const hero = () => document.querySelector<HTMLElement>("[data-hero]");
@@ -14,10 +13,9 @@ export function initHeroIntro(): void {
 
   const items = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-item]"));
   const title = root.querySelector<HTMLElement>("[data-hero-title]");
-  const tagline = root.querySelector<HTMLElement>("[data-hero-tagline]");
   const lower = root.querySelectorAll<HTMLElement>("[data-hero-lower] [data-hero-item]");
   const upper = items.filter(
-    (el) => el !== title && el !== tagline && !el.closest("[data-hero-lower]"),
+    (el) => el !== title && !el.closest("[data-hero-lower]"),
   );
   const [badge, ...ctaWrappers] = upper;
 
@@ -36,12 +34,6 @@ export function initHeroIntro(): void {
       { clipPath: "inset(0% 0% -20% 0%)", y: 0, duration: 1.2, clearProps: "clipPath" },
       "-=0.5",
     );
-  }
-
-  if (tagline) {
-    const split = SplitText.create(tagline, { type: "words", mask: "words" });
-    gsap.set(tagline, { autoAlpha: 1 });
-    tl.from(split.words, { yPercent: 110, stagger: 0.025, duration: 0.7 }, "-=0.8");
   }
 
   if (ctaWrappers.length) {

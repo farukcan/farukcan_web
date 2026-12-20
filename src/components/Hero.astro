@@ -70,9 +70,8 @@ const { data } = Astro.props;
           <span class="text-gradient">{data.role}</span>
         </h1>
 
+        <!-- No data-hero-item: this is the mobile LCP element, so it must paint before JS. -->
         <p
-          data-hero-item
-          data-hero-tagline
           class="mb-10 max-w-2xl text-lg leading-relaxed text-apple-gray sm:text-xl"
         >
           {data.tagline}
