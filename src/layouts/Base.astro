@@ -25,6 +25,7 @@ const twitterHandle = twitterUsername
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={siteName} />
+    <slot name="head" />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
@@ -79,6 +80,12 @@ const twitterHandle = twitterUsername
         new URLSearchParams(location.search).get("no-contact-info") === "yes"
       ) {
         document.documentElement.dataset.noContactInfo = "";
+        // Project pages are separate documents; keep contact UI hidden across them.
+        document.addEventListener("DOMContentLoaded", () => {
+          document.querySelectorAll('a[href^="/"]').forEach((a) => {
+            a.search = "?no-contact-info=yes";
+          });
+        });
       }
     </script>
   </head>

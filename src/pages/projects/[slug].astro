@@ -1,0 +1,158 @@
+---
+// Over 100 lines: one page template, mostly markup; splitting it would only scatter it.
+import { Image, inferRemoteSize } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import { getSiteData, type Project, type SiteData } from "../../lib/data";
+import { toPageHtml } from "../../lib/projectPage";
+
+interface Props {
+  data: SiteData;
+  project: Project;
+}
+
+export async function getStaticPaths() {
+  const data = await getSiteData();
+  return data.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { data, project },
+  }));
+}
+
+const { data, project } = Astro.props;
+const { caseStudy } = project;
+const description =
+  caseStudy?.description ||
+  project.description ||
+  `${project.name}, a project by ${data.name}.`;
+const formattedDate = formatProjectDate(project.date);
+
+// Only hosts allowed in astro.config.mjs that do not redirect can be measured;
+// covers from elsewhere are served as they are.
+const isMeasurable = /^https:\/\/(old\.farukcan\.dev|raw\.githubusercontent\.com\/farukcan)\//;
+const coverSize =
+  project.cover && isMeasurable.test(project.cover)
+    ? await measureCover(project.cover)
+    : { width: 1200, height: 1200 };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: project.name,
+  description,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  image: project.cover ?? undefined,
+  author: {
+    "@type": "Person",
+    name: data.name,
+    url: new URL("/", Astro.site).href,
+  },
+};
+
+/** Real cover size, plus srcset widths that never upscale it. */
+async function measureCover(url: string) {
+  const { width, height } = await inferRemoteSize(url);
+  const largest = Math.min(width, 1440);
+  return { width, height, widths: largest > 720 ? [720, largest] : [largest] };
+}
+
+/** Format Notion date (YYYY-MM-DD) without UTC day-shift. */
+function formatProjectDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  if (!y || !m) return iso;
+  return new Date(y, m - 1, d || 1).toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "short",
+    day: d ? "numeric" : undefined,
+  });
+}
+---
+
+<Base
+  title={caseStudy?.title ?? `${project.name} — ${data.name}`}
+  description={description}
+  siteName={data.name}
+  twitterUsername={data.twitterUsername}
+  jsonLd={jsonLd}
+>
+  {!project.indexable && <meta slot="head" name="robots" content="noindex" />}
+  <Nav name={data.name} />
+  <main class="mx-auto max-w-3xl px-6 pb-24 pt-36">
+    <a
+      href="/#projects"
+      class="text-sm text-apple-gray transition-colors hover:text-apple-light"
+    >
+      ← All projects
+    </a>
+    <h1 class="mt-6 text-4xl font-bold tracking-tight sm:text-5xl">
+      {project.name}
+    </h1>
+    <p class="mt-3 text-sm text-apple-gray">
+      {[project.status, formattedDate].filter(Boolean).join(" · ")}
+    </p>
+    {
+      caseStudy && (
+        <p class="mt-5 text-lg leading-relaxed text-apple-gray">
+          {caseStudy.description}
+        </p>
+      )
+    }
+    <div class="mt-6 flex flex-wrap gap-2">
+      {
+        project.tags.map((t) => (
+          <span
+            class="rounded-full px-2.5 py-1 text-xs font-medium"
+            style={`background:${t.color}22;color:${t.color}`}
+          >
+            {t.name}
+          </span>
+        ))
+      }
+    </div>
+    {
+      project.link && (
+        <a
+          href={project.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary mt-8"
+        >
+          Open {project.name}
+        </a>
+      )
+    }
+    {
+      project.cover && (
+        <Image
+          src={project.cover}
+          alt={project.name}
+          {...coverSize}
+          sizes="(max-width: 768px) 100vw, 45rem"
+          loading="eager"
+          fetchpriority="high"
+          class="mt-10 h-auto w-full rounded-2xl"
+        />
+      )
+    }
+
+    <div class="prose-notion prose-project mt-10">
+      {
+        caseStudy && (
+          <>
+            <h2>The problem</h2>
+            <p>{caseStudy.problem}</p>
+            <h2>My role</h2>
+            <p>{caseStudy.role}</p>
+            <h2>Result</h2>
+            <p>{caseStudy.result}</p>
+            <h2>How it works</h2>
+          </>
+        )
+      }
+      <Fragment set:html={toPageHtml(project.parsedContent, project.cover)} />
+    </div>
+  </main>
+  <Footer data={data} />
+</Base>

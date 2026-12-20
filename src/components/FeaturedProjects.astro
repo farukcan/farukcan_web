@@ -32,22 +32,19 @@ const totalLabel = String(total).padStart(2, "0");
           class="flex w-max gap-6 px-6 will-change-transform md:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]"
         >
           {featured.map((project, i) => {
-            const dialogId = `project-dialog-${project.id}`;
             const hasNativeIcon = !project.icon && Boolean(project.iconName);
             return (
               <article
                 data-featured-card
                 class="relative w-[72vw] shrink-0 snap-start overflow-hidden rounded-3xl border border-white/10 bg-apple-card md:w-[42vw]"
               >
-                <button
-                  type="button"
+                <a
+                  href={`/projects/${project.slug}/`}
                   class="absolute inset-0 z-10"
-                  data-project-open={dialogId}
                   data-cursor="Open"
-                  aria-haspopup="dialog"
-                  aria-controls={dialogId}
-                  aria-label={`Open project ${project.name}`}
-                />
+                >
+                  <span class="sr-only">{project.name}</span>
+                </a>
 
                 <div class="relative aspect-[16/10] overflow-hidden bg-apple-dark">
                   {project.cover ? (

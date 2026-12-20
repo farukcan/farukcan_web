@@ -35,8 +35,6 @@ function boot() {
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   const lenis = initSmoothScroll();
-  window.addEventListener("motion:lock", () => lenis.stop());
-  window.addEventListener("motion:unlock", () => lenis.start());
   // Projects hash routing scrolls here once pins exist (see Projects.astro).
   window.addEventListener("motion:scroll-to", (event: Event) => {
     const detail = (

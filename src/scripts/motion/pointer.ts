@@ -144,27 +144,20 @@ export function initPointer(): Cleanup {
     }
   };
 
-  const pauseCursor = () => html.classList.add("cursor-paused");
-  const resumeCursor = () => html.classList.remove("cursor-paused");
-
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerover", onOver);
   document.addEventListener("pointerover", onPointerOver);
   document.addEventListener("pointerout", onPointerOut);
   document.documentElement.addEventListener("pointerleave", hide);
-  window.addEventListener("motion:lock", pauseCursor);
-  window.addEventListener("motion:unlock", resumeCursor);
 
   return () => {
-    html.classList.remove("has-cursor", "cursor-paused");
+    html.classList.remove("has-cursor");
     hide();
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerover", onOver);
     document.removeEventListener("pointerover", onPointerOver);
     document.removeEventListener("pointerout", onPointerOut);
     document.documentElement.removeEventListener("pointerleave", hide);
-    window.removeEventListener("motion:lock", pauseCursor);
-    window.removeEventListener("motion:unlock", resumeCursor);
     magnetics.forEach((el) => gsap.set(el, { xPercent: 0, yPercent: 0 }));
     tilts.forEach((el) => {
       gsap.set(el, { rotateX: 0, rotateY: 0 });

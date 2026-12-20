@@ -1,5 +1,7 @@
 import { parse } from "node-html-parser";
+import { CASE_STUDIES, type CaseStudy } from "./caseStudies";
 import { buildCopy, type Copy } from "./copy";
+import { assertUniqueSlugs, isIndexable, slugify } from "./projectPage";
 
 // Source of truth. The site rebuilds itself from this endpoint on every build.
 const ORIGIN = "https://old.farukcan.dev";
@@ -37,6 +39,11 @@ export type Project = {
   /** Notion icon color name (e.g. "gray", "blue"). */
   iconColor: string;
   cover: string | null;
+  /** Page URL: /projects/{slug}/. Follows the Notion name. */
+  slug: string;
+  /** False for thin pages: noindex and not in the sitemap. */
+  indexable: boolean;
+  caseStudy: CaseStudy | null;
 };
 
 export type Service = {
@@ -107,13 +114,8 @@ function normalizeParsedContent(html: string | null | undefined): string {
     /\b(src|href)=(["'])(\/assets\/)/gi,
     `$1=$2${ORIGIN}$3`,
   );
-  // Embeds (YouTube etc.) sit inside closed <dialog>s; a live `src` would make
-  // every player boot on page load. Projects.astro restores it on first open.
-  body = body.replace(
-    /<iframe\b([^>]*?)\ssrc=(["'])/gi,
-    "<iframe$1 data-src=$2",
-  );
-  return body;
+  // Embeds (YouTube etc.) load only when scrolled near.
+  return body.replace(/<iframe\b/gi, '<iframe loading="lazy"');
 }
 
 /**
@@ -191,12 +193,13 @@ function mapProjects(list: any[]): Project[] {
         color: color(t.color),
       }));
       const description = htmlToPlainText(row.frontmatter?.firstParagraphs);
+      const parsedContent = normalizeParsedContent(row.parsedContent);
       const { name: iconName, color: iconColor } = parseNotionIcon(row.icon);
       return {
         id: row.id,
         name,
         description,
-        parsedContent: normalizeParsedContent(row.parsedContent),
+        parsedContent,
         status,
         statusColor,
         tags,
@@ -208,6 +211,9 @@ function mapProjects(list: any[]): Project[] {
         iconName,
         iconColor,
         cover: absUrl(row.coverURL),
+        slug: slugify(name),
+        indexable: isIndexable(parsedContent),
+        caseStudy: CASE_STUDIES[row.id] ?? null,
       };
     })
     .filter((p) => p.status !== "Removed")
@@ -287,6 +293,7 @@ export async function getSiteData(): Promise<SiteData> {
   const config = raw.configuration ?? {};
   const homeContent: string = raw.homePage?.content ?? "";
   const projects = mapProjects(raw.databases?.[PROJECTS_DB_ID]?.list ?? []);
+  assertUniqueSlugs(projects);
   const services = mapServicesSection(raw);
 
   const categories = Array.from(

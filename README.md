@@ -38,8 +38,8 @@ flowchart LR
 | Services grid | `databases[9f578cf4-…].list` (Name, Description, Priority) + `nav` Services frontmatter (`hideTitle`, title, desc); icons from row `icon` |
 | Skills cards | `homePage.content` `<details>` blocks; links to old-site pages become hashes (`/games` → `#games`) |
 | Tech marquee (3-row endless scroll) | project `Tags` (deduped, shuffled per row) |
-| Featured showcase | First 5 `Published` projects (same sort as the grid). If fewer than 3 are Published, falls back to the first 5 overall. Rendered by [`FeaturedProjects.astro`](src/components/FeaturedProjects.astro); card click opens the existing `project-dialog-{id}` |
-| Projects grid | `databases[59410d89-…].list` (Name, Status, Tags, Link, Date, cover/icon, description); card `description` is `frontmatter.firstParagraphs` run through `htmlToPlainText` (decode entities, strip tags); Status `Removed` is filtered out; `Published` first, then by `Priority` desc; each filter tab shows 20 cards then **Load More N Projects** for the rest. Card click opens a `<dialog>` with `parsedContent` (Notion HTML), Tags, and Date under the title; **Open Link** (header, left of Close) goes to `Link` when set. Icons: file/emoji via `iconURL`; Notion library icons via row `icon` → `NotionIcon` |
+| Featured showcase | First 5 `Published` projects (same sort as the grid). If fewer than 3 are Published, falls back to the first 5 overall. Rendered by [`FeaturedProjects.astro`](src/components/FeaturedProjects.astro); card click opens the [project page](#project-pages) |
+| Projects grid | `databases[59410d89-…].list` (Name, Status, Tags, Link, Date, cover/icon, description); card `description` is `frontmatter.firstParagraphs` run through `htmlToPlainText` (decode entities, strip tags); Status `Removed` is filtered out; `Published` first, then by `Priority` desc; each filter tab shows 21 cards then **Load More N Projects** for the rest. Card click opens the [project page](#project-pages). Icons: file/emoji via `iconURL`; Notion library icons via row `icon` → `NotionIcon` |
 | Socials | anchors in `homePage.content` + `configuration.twitter_username` |
 | Head / OG / Twitter meta | `title` and `description` from `copy.ts`; `configuration.title` (name) and `twitter_username` (+ static `/og.png`). Canonical and OG URLs use `site` from [`astro.config.mjs`](astro.config.mjs), not `configuration.site_url` (that is the data source, `old.farukcan.dev`) |
 
@@ -48,6 +48,23 @@ Services rows are sorted by `Priority` ascending (per `[DatabaseSort=Priority]`)
 The transform lives in [`src/lib/data.ts`](src/lib/data.ts). Images use the stable
 `/assets/...` paths served from `https://old.farukcan.dev` (Notion S3 signed URLs expire and
 are intentionally not used).
+
+## Project pages
+
+Every project gets a static page at `/projects/{slug}/`, built by [`src/pages/projects/[slug].astro`](src/pages/projects/%5Bslug%5D.astro); cards link to it. The slug follows the Notion name, so renaming a project changes its URL. Two projects with the same slug, or a name without a Latin letter or digit, fail the build (`assertUniqueSlugs`).
+
+```mermaid
+flowchart LR
+  N[Notion row via api.json] --> D[data.ts mapProjects]
+  C[caseStudies.ts] -->|problem, role, result| D
+  D --> P["/projects/{slug}/"]
+  P --> W{100+ words in Notion?}
+  W -->|yes| I[indexed, in sitemap]
+  W -->|no| X[noindex, not in sitemap]
+```
+
+- **Indexing:** pages under 100 words are thin content, so they get `noindex` ([`src/lib/projectPage.ts`](src/lib/projectPage.ts)) and the sitemap skips them (`isIndexed` in [`astro.config.mjs`](astro.config.mjs)). A project that grows past the limit in Notion is indexed on the next build.
+- **Hand-written copy:** title, description, problem, role and result of selected projects live in [`src/lib/caseStudies.ts`](src/lib/caseStudies.ts), keyed by Notion row id. Without an entry the page shows only the Notion text.
 
 ## Motion
 
@@ -80,8 +97,6 @@ flowchart TD
 
 `motion:refresh` is a `window` event. The projects filter / load-more script
 dispatches it after changing `display` so ScrollTrigger recomputes positions.
-`motion:lock` / `motion:unlock` stop Lenis and hide the custom cursor (used
-while a project dialog or the mobile menu is open).
 `motion:scroll-to` is a `CustomEvent` (`detail.id`, `detail.immediate`) from the
 projects hash handler; motion scrolls that element with Lenis after a
 ScrollTrigger refresh. `motion:ready` fires when motion has booted or was
@@ -170,11 +185,11 @@ Build-time optimizations keep the static site on a single origin at runtime:
 | Topic | Approach |
 | ----- | -------- |
 | Motion (GSAP + Lenis) | One deferred module; pins / cursor / tilt disabled on small screens and `prefers-reduced-motion`; only `transform` / `opacity` are animated. Marquee pauses off screen. Headline gradient and ambient glows are static (no per-frame main-thread paint) |
-| Project embeds | Notion HTML iframes are stored as `data-src` and only get a `src` while that project dialog is open |
+| Project embeds | Notion HTML iframes get `loading="lazy"` |
 | Handwriting font (Caveat) | Self-hosted via `@fontsource/caveat` (latin 400 only); no Google Fonts |
-| Project covers / icons | Astro `<Image>` + `sharp`; remote URLs from `old.farukcan.dev` authorized in [`astro.config.mjs`](astro.config.mjs) and optimized into `dist/_astro/` at build |
+| Project covers / icons | Astro `<Image>` + `sharp`; remote URLs from `old.farukcan.dev` and `raw.githubusercontent.com/farukcan` authorized in [`astro.config.mjs`](astro.config.mjs) and optimized into `dist/_astro/` at build |
 | Cache | [`public/_headers`](public/_headers) for Cloudflare Pages: hashed `/_astro/*` immutable; HTML short TTL; branding assets 1 week; manifest 1 day (no catch-all `/*`, so rules do not merge) |
-| SEO | [`@astrojs/sitemap`](astro.config.mjs) + [`public/robots.txt`](public/robots.txt); `ProfilePage`/`Person` JSON-LD built in [`index.astro`](src/pages/index.astro) (`sameAs` = socials except Contact, `knowsAbout` from `copy.ts`) and printed by [`Base.astro`](src/layouts/Base.astro) |
+| SEO | [`@astrojs/sitemap`](astro.config.mjs) + [`public/robots.txt`](public/robots.txt); `ProfilePage`/`Person` JSON-LD built in [`index.astro`](src/pages/index.astro) (`sameAs` = socials except Contact, `knowsAbout` from `copy.ts`) and printed by [`Base.astro`](src/layouts/Base.astro); project pages print `CreativeWork` JSON-LD |
 
 Each deploy still needs `api.json` **and** reachable cover/icon URLs; a missing remote image fails the build.
 
@@ -255,4 +270,4 @@ flowchart TD
 
 ### Hide contact UI
 
-Append `?no-contact-info=yes` to the URL to hide Contact nav/CTA links, the Contact section, and footer social links (replaced with “Contact Info is hidden”). Example: `/?no-contact-info=yes`. The `/games` path redirects to `/?no-contact-info=yes#projects` for the same effect (that hash is the projects section, so it does not select the Game tab; `/#games` does).
+Append `?no-contact-info=yes` to the URL to hide Contact nav/CTA links, the Contact section, and footer social links (replaced with “Contact Info is hidden”). [`Base.astro`](src/layouts/Base.astro) adds the parameter to internal links, so contact UI stays hidden on project pages too. Example: `/?no-contact-info=yes`. The `/games` path redirects to `/?no-contact-info=yes#projects` for the same effect (that hash is the projects section, so it does not select the Game tab; `/#games` does).

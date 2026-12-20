@@ -6,13 +6,15 @@ interface Props {
   name: string;
 }
 const { name } = Astro.props;
+// Sections live on the home page; bare hashes there keep in-page scrolling.
+const home = Astro.url.pathname === "/" ? "" : "/";
 
 const links = [
-  { href: "#services", label: "Services" },
-  { href: "#projects", label: "Projects" },
-  { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
-  { href: "#contact", label: "Contact", contact: true },
+  { href: `${home}#services`, label: "Services" },
+  { href: `${home}#projects`, label: "Projects" },
+  { href: `${home}#about`, label: "About" },
+  { href: `${home}#skills`, label: "Skills" },
+  { href: `${home}#contact`, label: "Contact", contact: true },
 ];
 ---
 
@@ -30,7 +32,7 @@ const links = [
     class="glass mx-auto flex max-w-5xl items-center justify-between rounded-full px-6 py-3"
   >
     <a
-      href="#hero"
+      href={`${home}#hero`}
       class="flex items-center gap-2.5 text-lg font-semibold tracking-tight"
     >
       <Image
@@ -62,7 +64,7 @@ const links = [
 
     <div class="flex items-center gap-2">
       <a
-        href="#contact"
+        href={`${home}#contact`}
         data-contact
         data-magnetic
         class="btn-primary !px-5 !py-2 text-xs">Get in touch</a
