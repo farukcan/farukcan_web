@@ -1,0 +1,13 @@
+# Paths of the old site (old.farukcan.dev). Cloudflare Pages matches trailing slashes literally.
+/projects /#projects 301
+/projects/ /#projects 301
+/services /#services 301
+/services/ /#services 301
+/games /?no-contact-info=yes#projects 301
+/games/ /?no-contact-info=yes#projects 301
+/automation / 301
+/automation/ / 301
+/style-support / 301
+/style-support/ / 301
+/rss.xml / 301
+/rss.xml/ / 301

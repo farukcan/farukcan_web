@@ -238,7 +238,7 @@ flowchart LR
 
 ### Path → hash redirects
 
-Unknown paths are handled by [`src/pages/404.astro`](src/pages/404.astro): `/$x` redirects client-side to `/#$x` (e.g. `/contact` → `/#contact`). Paths that look like files (contain a `.`) fall back to `/`. This avoids a catch-all `_redirects` rule, which on Cloudflare Pages would override real static assets.
+Paths of the old site (`/projects`, `/services`, `/games`, …) get a 301 from [`public/_redirects`](public/_redirects), so search engines see a redirect instead of a 404. Other unknown paths are handled by [`src/pages/404.astro`](src/pages/404.astro): `/$x` redirects client-side to `/#$x` (e.g. `/contact` → `/#contact`). Paths that look like files (contain a `.`) fall back to `/`. This avoids a catch-all `_redirects` rule, which on Cloudflare Pages would override real static assets.
 
 ### Project filter hashes
 
