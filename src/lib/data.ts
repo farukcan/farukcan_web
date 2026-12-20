@@ -178,7 +178,10 @@ function extractSkills(homeContent: string): SkillSection[] {
     const title = summary ? summary.text.replace(/\s+/g, " ").trim() : "";
     if (!title) continue;
     if (summary) summary.remove();
-    const bodyHtml = details.innerHTML.trim();
+    // Notion page links (/games) are pages on the old site only; here they are hashes.
+    const bodyHtml = details.innerHTML
+      .trim()
+      .replace(/href="\/([\w-]+)\/?"/g, 'href="#$1"');
     sections.push({ title, bodyHtml });
   }
   return sections;

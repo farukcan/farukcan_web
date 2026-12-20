@@ -36,7 +36,7 @@ flowchart LR
 | ------------ | ------------------ |
 | Hero role/tagline | `homePage.content` callout + `configuration` |
 | Services grid | `databases[9f578cf4-…].list` (Name, Description, Priority) + `nav` Services frontmatter (`hideTitle`, title, desc); icons from row `icon` |
-| Skills cards | `homePage.content` `<details>` blocks |
+| Skills cards | `homePage.content` `<details>` blocks; links to old-site pages become hashes (`/games` → `#games`) |
 | Tech marquee (3-row endless scroll) | project `Tags` (deduped, shuffled per row) |
 | Featured showcase | First 5 `Published` projects (same sort as the grid). If fewer than 3 are Published, falls back to the first 5 overall. Rendered by [`FeaturedProjects.astro`](src/components/FeaturedProjects.astro); card click opens the existing `project-dialog-{id}` |
 | Projects grid | `databases[59410d89-…].list` (Name, Status, Tags, Link, Date, cover/icon, description); card `description` is `frontmatter.firstParagraphs` run through `htmlToPlainText` (decode entities, strip tags); Status `Removed` is filtered out; `Published` first, then by `Priority` desc; each filter tab shows 20 cards then **Load More N Projects** for the rest. Card click opens a `<dialog>` with `parsedContent` (Notion HTML), Tags, and Date under the title; **Open Link** (header, left of Close) goes to `Link` when set. Icons: file/emoji via `iconURL`; Notion library icons via row `icon` → `NotionIcon` |
@@ -242,7 +242,7 @@ Paths of the old site (`/projects`, `/services`, `/games`, …) get a 301 from [
 
 ### Project filter hashes
 
-On load and on `hashchange`, [`Projects.astro`](src/components/Projects.astro) reads the fragment. If it matches a project filter chip, that tab is selected and the page jumps to `#project-archive` (the archive heading and filters, past the pinned featured scroller). Matching ignores case and punctuation (`Desktop App` ≡ `#desktop-app`) and accepts one trailing plural `s` when the stem is at least 3 characters (`#games` → `Game`). Page-section hashes (`#hero`, `#services`, `#projects`, `#about`, `#skills`, `#contact`) and any fragment that is already an element id keep normal in-page scrolling and do not change the active tab.
+On load, on `hashchange`, and on a click on a link to the current hash, [`Projects.astro`](src/components/Projects.astro) reads the fragment. If it matches a project filter chip, that tab is selected and the page jumps to `#project-archive` (the archive heading and filters, past the pinned featured scroller). Matching ignores case and punctuation (`Desktop App` ≡ `#desktop-app`) and accepts one trailing plural `s` when the stem is at least 3 characters (`#games` → `Game`). Page-section hashes (`#hero`, `#services`, `#projects`, `#about`, `#skills`, `#contact`) and any fragment that is already an element id keep normal in-page scrolling and do not change the active tab.
 
 ```mermaid
 flowchart TD

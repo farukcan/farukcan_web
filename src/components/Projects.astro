@@ -305,6 +305,12 @@ const initialRemaining = Math.max(0, data.projects.length - PAGE_SIZE);
     applyHashFilter(true);
   });
 
+  // Clicking a link to the current hash fires no hashchange.
+  document.addEventListener("click", (event) => {
+    const link = event.target instanceof Element ? event.target.closest("a") : null;
+    if (link?.getAttribute("href") === location.hash) applyHashFilter(true);
+  });
+
   /** Embeds ship with `data-src` (see data.ts) so players only boot on demand. */
   function activateEmbeds(dialog: HTMLDialogElement) {
     dialog
