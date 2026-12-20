@@ -174,7 +174,7 @@ Build-time optimizations keep the static site on a single origin at runtime:
 | Handwriting font (Caveat) | Self-hosted via `@fontsource/caveat` (latin 400 only); no Google Fonts |
 | Project covers / icons | Astro `<Image>` + `sharp`; remote URLs from `old.farukcan.dev` authorized in [`astro.config.mjs`](astro.config.mjs) and optimized into `dist/_astro/` at build |
 | Cache | [`public/_headers`](public/_headers) for Cloudflare Pages: hashed `/_astro/*` immutable; HTML short TTL; branding assets 1 week; manifest 1 day (no catch-all `/*`, so rules do not merge) |
-| SEO | [`@astrojs/sitemap`](astro.config.mjs) + [`public/robots.txt`](public/robots.txt) |
+| SEO | [`@astrojs/sitemap`](astro.config.mjs) + [`public/robots.txt`](public/robots.txt); `ProfilePage`/`Person` JSON-LD built in [`index.astro`](src/pages/index.astro) (`sameAs` = socials except Contact, `knowsAbout` from `copy.ts`) and printed by [`Base.astro`](src/layouts/Base.astro) |
 
 Each deploy still needs `api.json` **and** reachable cover/icon URLs; a missing remote image fails the build.
 

@@ -6,9 +6,10 @@ interface Props {
   description: string;
   siteName: string;
   twitterUsername?: string;
+  jsonLd: Record<string, unknown>;
 }
 
-const { title, description, siteName, twitterUsername } = Astro.props;
+const { title, description, siteName, twitterUsername, jsonLd } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og.png", Astro.site).href;
 const twitterHandle = twitterUsername
@@ -47,6 +48,12 @@ const twitterHandle = twitterUsername
         </>
       )
     }
+    {/* "<" escaped: values come from remote api.json, block </script> breakout. */}
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+    />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
