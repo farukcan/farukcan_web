@@ -11,3 +11,6 @@
 /style-support/ / 301
 /rss.xml / 301
 /rss.xml/ / 301
+# Projects renamed in Notion; their page URL follows the name.
+/projects/bus-similator-cockpit-go /projects/bus-simulator-cockpit-go/ 301
+/projects/bus-similator-cockpit-go/ /projects/bus-simulator-cockpit-go/ 301
