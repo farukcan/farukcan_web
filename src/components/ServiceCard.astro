@@ -17,6 +17,7 @@ const icon3dUrl = resolveIcon3dUrl(service.iconName);
 <article
   data-reveal
   data-tilt
+  data-cursor={service.page ? "Open" : undefined}
   class="glass group relative flex flex-col overflow-hidden rounded-2xl p-7 transition-[border-color] duration-500 hover:border-white/20"
 >
   {
@@ -50,6 +51,18 @@ const icon3dUrl = resolveIcon3dUrl(service.iconName);
       <p class="text-sm leading-relaxed text-apple-gray">
         {service.description}
       </p>
+    )
+  }
+
+  {
+    service.page && (
+      <!-- The ::after box stretches the link over the whole card. -->
+      <a
+        href={`/services/${service.page.slug}/`}
+        class="mt-auto pt-5 text-sm font-medium text-apple-blue after:absolute after:inset-0 after:rounded-2xl"
+      >
+        See work<span class="sr-only"> for {service.name}</span> <span aria-hidden="true">→</span>
+      </a>
     )
   }
 </article>

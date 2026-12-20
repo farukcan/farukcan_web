@@ -2,6 +2,7 @@ import { parse } from "node-html-parser";
 import { CASE_STUDIES, type CaseStudy } from "./caseStudies";
 import { buildCopy, type Copy } from "./copy";
 import { assertUniqueSlugs, isIndexable, slugify } from "./projectPage";
+import { assertServicePages, SERVICE_PAGES, type ServicePage } from "./servicePages";
 
 // Source of truth. The site rebuilds itself from this endpoint on every build.
 const ORIGIN = "https://old.farukcan.dev";
@@ -55,6 +56,8 @@ export type Service = {
   iconName: string | null;
   /** Notion icon color name (e.g. "gray", "orange"). */
   iconColor: string;
+  /** Hand-written page at /services/{slug}/, or null when the service has none. */
+  page: ServicePage | null;
 };
 
 export type ServicesSection = {
@@ -268,6 +271,7 @@ function mapServices(list: any[]): Service[] {
           priority: props.Priority?.number ?? Number.POSITIVE_INFINITY,
           iconName,
           iconColor,
+          page: SERVICE_PAGES[row.id] ?? null,
         };
       })
       // DatabaseSort=Priority — lower number first; name tie-break for stability.
@@ -295,6 +299,7 @@ export async function getSiteData(): Promise<SiteData> {
   const projects = mapProjects(raw.databases?.[PROJECTS_DB_ID]?.list ?? []);
   assertUniqueSlugs(projects);
   const services = mapServicesSection(raw);
+  assertServicePages(services.items.map((s) => s.id));
 
   const categories = Array.from(
     new Set(projects.flatMap((p) => p.tags.map((t) => t.name))),

@@ -35,7 +35,7 @@ flowchart LR
 | Site section | Source in api.json |
 | ------------ | ------------------ |
 | Hero tagline, About, page title, meta description | Hand-written in [`src/lib/copy.ts`](src/lib/copy.ts) (not Notion); description and About use the live project / game counts |
-| Services grid | `databases[9f578cf4-…].list` (Name, Description, Priority) + `nav` Services frontmatter (`hideTitle`, title, desc); icons from row `icon` |
+| Services grid | `databases[9f578cf4-…].list` (Name, Description, Priority) + `nav` Services frontmatter (`hideTitle`, title, desc); icons from row `icon`. A card with a [service page](#service-pages) links to it (**See work →**) |
 | Skills cards | `homePage.content` `<details>` blocks; links to old-site pages become hashes (`/games` → `#games`) |
 | Tech marquee (3-row endless scroll) | project `Tags` (deduped, shuffled per row) |
 | Featured showcase | First 5 `Published` projects (same sort as the grid). If fewer than 3 are Published, falls back to the first 5 overall. Rendered by [`FeaturedProjects.astro`](src/components/FeaturedProjects.astro); card click opens the [project page](#project-pages) |
@@ -65,6 +65,23 @@ flowchart LR
 
 - **Indexing:** pages under 100 words are thin content, so they get `noindex` ([`src/lib/projectPage.ts`](src/lib/projectPage.ts)) and the sitemap skips them (`isIndexed` in [`astro.config.mjs`](astro.config.mjs)). A project that grows past the limit in Notion is indexed on the next build.
 - **Hand-written copy:** title, description, problem, role and result of selected projects live in [`src/lib/caseStudies.ts`](src/lib/caseStudies.ts), keyed by Notion row id. Without an entry the page shows only the Notion text.
+
+## Service pages
+
+Services with an entry in [`src/lib/servicePages.ts`](src/lib/servicePages.ts) (keyed by Notion row id) get a static page at `/services/{slug}/`, built by [`src/pages/services/[slug].astro`](src/pages/services/%5Bslug%5D.astro). The name comes from Notion; title, description, scope, example work and the shared `PROCESS` steps are hand-written there. The slug is fixed in that file, not taken from the Notion name, so links sent in proposals survive a rename.
+
+```mermaid
+flowchart LR
+  N[Notion service row] --> D[data.ts mapServices]
+  S[servicePages.ts] -->|page by row id| D
+  D --> P["/services/{slug}/"]
+  P -->|example work by project id| J["/projects/{slug}/"]
+  P -->|Book a call| C[cal.com link from Notion home page]
+```
+
+- **Book a call** uses the `cal.com` link of the Notion home page (social labelled Contact). Without it the build fails. Both buttons carry `data-contact`, so `?no-contact-info=yes` hides them.
+- The build fails when an example project id is missing from Notion (or `Removed`), when a page's Notion service row is gone, or when two pages share a slug (`assertServicePages`).
+- `public/_redirects` sends only the exact `/services` path to `/#services`; the pages under it are served normally.
 
 ## Motion
 
@@ -189,7 +206,7 @@ Build-time optimizations keep the static site on a single origin at runtime:
 | Handwriting font (Caveat) | Self-hosted via `@fontsource/caveat` (latin 400 only); no Google Fonts |
 | Project covers / icons | Astro `<Image>` + `sharp`; remote URLs from `old.farukcan.dev` and `raw.githubusercontent.com/farukcan` authorized in [`astro.config.mjs`](astro.config.mjs) and optimized into `dist/_astro/` at build |
 | Cache | [`public/_headers`](public/_headers) for Cloudflare Pages: hashed `/_astro/*` immutable; HTML short TTL; branding assets 1 week; manifest 1 day (no catch-all `/*`, so rules do not merge) |
-| SEO | [`@astrojs/sitemap`](astro.config.mjs) + [`public/robots.txt`](public/robots.txt); `ProfilePage`/`Person` JSON-LD built in [`index.astro`](src/pages/index.astro) (`sameAs` = socials except Contact, `knowsAbout` from `copy.ts`) and printed by [`Base.astro`](src/layouts/Base.astro); project pages print `CreativeWork` JSON-LD |
+| SEO | [`@astrojs/sitemap`](astro.config.mjs) + [`public/robots.txt`](public/robots.txt); `ProfilePage`/`Person` JSON-LD built in [`index.astro`](src/pages/index.astro) (`sameAs` = socials except Contact, `knowsAbout` from `copy.ts`) and printed by [`Base.astro`](src/layouts/Base.astro); project pages print `CreativeWork` and service pages `Service` JSON-LD |
 
 Each deploy still needs `api.json` **and** reachable cover/icon URLs; a missing remote image fails the build.
 
